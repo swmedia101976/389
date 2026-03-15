@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>389 — Кошничка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Cinzel:wght@400;600;700&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --crimson: #8B1A1A;
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --cream: #F5F0E8;
+    --dark: #111111;
+    --warm-gray: #8A8278;
+    --card-bg: #1E1A16;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--dark); color: var(--cream); font-family: 'Raleway', sans-serif; min-height: 100svh; }
+
+  /* NAV */
+  nav { position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; background: rgba(17,11,8,0.97); border-bottom: 1px solid rgba(201,168,76,0.15); }
+  .nav-logo { font-family: 'Cinzel', serif; font-size: 1.8rem; font-weight: 700; color: var(--gold); letter-spacing: 0.12em; text-decoration: none; }
+  .back-btn { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--warm-gray); text-decoration: none; transition: color 0.2s; display: flex; align-items: center; gap: 6px; }
+  .back-btn:hover { color: var(--gold); }
+
+  /* FOLK DIVIDER */
+  .folk-divider { width: 100%; height: 20px; background-image: repeating-linear-gradient(90deg, var(--crimson) 0px, var(--crimson) 8px, transparent 8px, transparent 10px, var(--gold) 10px, var(--gold) 14px, transparent 14px, transparent 16px, var(--crimson) 16px, var(--crimson) 24px, transparent 24px, transparent 28px); opacity: 0.5; }
+
+  /* PAGE */
+  .page-wrap { max-width: 900px; margin: 0 auto; padding: 48px 20px 80px; animation: fadeIn 0.5s ease both; }
+  .page-title { font-family: 'Cinzel', serif; font-size: clamp(1.8rem, 6vw, 3rem); color: var(--cream); margin-bottom: 8px; }
+  .page-sub { font-family: 'Cormorant Garamond', serif; font-style: italic; color: var(--warm-gray); font-size: 1rem; margin-bottom: 40px; }
+
+  /* LAYOUT */
+  .cart-layout { display: grid; grid-template-columns: 1fr; gap: 40px; }
+  @media(min-width: 700px) { .cart-layout { grid-template-columns: 1fr 1fr; gap: 48px; } }
+
+  /* CART ITEMS */
+  .cart-section-title { font-family: 'Cinzel', serif; font-size: 0.85rem; letter-spacing: 0.15em; color: var(--gold); text-transform: uppercase; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid rgba(201,168,76,0.2); }
+
+  .empty-cart { text-align: center; padding: 40px 0; }
+  .empty-cart p { color: var(--warm-gray); font-size: 0.9rem; margin-bottom: 20px; }
+  .empty-cart a { display: inline-block; border: 1px solid rgba(201,168,76,0.4); color: var(--cream); text-decoration: none; padding: 10px 24px; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; transition: all 0.2s; border-radius: 3px; }
+  .empty-cart a:hover { border-color: var(--gold); color: var(--gold); }
+
+  .cart-item { display: flex; gap: 14px; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,0.06); align-items: flex-start; animation: fadeIn 0.4s ease both; }
+  .cart-item-img { width: 72px; height: 90px; object-fit: cover; border-radius: 3px; flex-shrink: 0; }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 600; color: var(--cream); margin-bottom: 4px; }
+  .cart-item-size { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--warm-gray); margin-bottom: 8px; }
+  .cart-item-price { font-size: 0.8rem; color: var(--gold); letter-spacing: 0.05em; }
+  .cart-item-controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .qty-btn { background: none; border: 1px solid rgba(201,168,76,0.3); color: var(--cream); width: 28px; height: 28px; border-radius: 3px; font-size: 0.9rem; cursor: pointer; transition: background 0.2s, border-color 0.2s; display: flex; align-items: center; justify-content: center; }
+  .qty-btn:hover { background: rgba(201,168,76,0.15); border-color: var(--gold); }
+  .qty-val { font-size: 0.85rem; min-width: 20px; text-align: center; }
+  .remove-btn { background: none; border: none; color: #555; font-size: 0.72rem; cursor: pointer; letter-spacing: 0.1em; text-transform: uppercase; transition: color 0.2s; margin-left: auto; padding: 4px; font-family: 'Raleway', sans-serif; }
+  .remove-btn:hover { color: var(--crimson); }
+
+  .cart-total { margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(201,168,76,0.25); display: flex; justify-content: space-between; align-items: center; }
+  .cart-total-label { font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--warm-gray); }
+  .cart-total-value { font-family: 'Cinzel', serif; font-size: 1.3rem; color: var(--gold); }
+
+  /* FORM */
+  .form-group { margin-bottom: 18px; }
+  .form-label { display: block; font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--warm-gray); margin-bottom: 8px; }
+  .form-input, .form-select, .form-textarea { width: 100%; background: #1A1510; border: 1px solid rgba(201,168,76,0.2); border-radius: 3px; color: var(--cream); font-family: 'Raleway', sans-serif; font-size: 0.85rem; padding: 12px 14px; transition: border-color 0.2s; outline: none; }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--gold); }
+  .form-input::placeholder, .form-textarea::placeholder { color: rgba(255,255,255,0.2); }
+  .form-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238A8278'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; cursor: pointer; }
+  .form-select option { background: #1A1510; }
+  .form-textarea { resize: vertical; min-height: 80px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .submit-btn { width: 100%; margin-top: 8px; padding: 16px; background: var(--crimson); color: var(--cream); border: none; font-family: 'Raleway', sans-serif; font-size: 0.75rem; letter-spacing: 0.3em; text-transform: uppercase; cursor: pointer; border-radius: 3px; transition: background 0.2s; }
+  .submit-btn:hover { background: #a82020; }
+  .submit-btn:disabled { background: #2a2420; color: var(--warm-gray); cursor: not-allowed; }
+  .form-note { font-size: 0.6rem; color: var(--warm-gray); text-align: center; margin-top: 12px; letter-spacing: 0.05em; line-height: 1.6; }
+
+  /* SUCCESS */
+  .success-screen { display: none; text-align: center; padding: 60px 20px; animation: fadeIn 0.6s ease; }
+  .success-screen.show { display: block; }
+  .success-icon { font-size: 3rem; margin-bottom: 20px; }
+  .success-title { font-family: 'Cinzel', serif; font-size: 1.8rem; color: var(--cream); margin-bottom: 12px; }
+  .success-msg { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.05rem; color: var(--warm-gray); line-height: 1.7; margin-bottom: 32px; }
+  .success-back { display: inline-block; border: 1px solid rgba(201,168,76,0.4); color: var(--cream); text-decoration: none; padding: 12px 28px; font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; transition: all 0.2s; border-radius: 3px; }
+  .success-back:hover { border-color: var(--gold); color: var(--gold); }
+
+  footer { text-align: center; padding: 32px 24px; border-top: 1px solid rgba(255,255,255,0.06); }
+  .footer-copy { font-size: 0.6rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.2); }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">389</a>
+  <a href="index.html" class="back-btn">← Продолжи со купување</a>
+</nav>
+<div class="folk-divider"></div>
+
+<div class="page-wrap">
+  <h1 class="page-title">Кошничка</h1>
+  <p class="page-sub">Прегледај ги твоите артикли и нарачај.</p>
+
+  <div id="main-content">
+    <div class="cart-layout">
+
+      <!-- ЛЕВО: Артикли -->
+      <div>
+        <div class="cart-section-title">Артикли</div>
+        <div id="cart-items-list"></div>
+        <div class="cart-total" id="cart-total-row" style="display:none">
+          <span class="cart-total-label">Вкупно</span>
+          <span class="cart-total-value" id="cart-total-value">0 ден</span>
+        </div>
+      </div>
+
+      <!-- ДЕСНО: Форма -->
+      <div id="form-col">
+        <div class="cart-section-title">Детали за Достава</div>
+        <div id="order-form-wrap">
+          <div class="form-group">
+            <label class="form-label">Ime и Презиме *</label>
+            <input class="form-input" id="f-name" type="text" placeholder="Вашето Ime и Презиме" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Телефон *</label>
+              <input class="form-input" id="f-phone" type="tel" placeholder="+389 70 000 000" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Е-пошта</label>
+              <input class="form-input" id="f-email" type="email" placeholder="your@email.com">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Адреса *</label>
+            <input class="form-input" id="f-address" type="text" placeholder="Улица и број" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Град *</label>
+              <input class="form-input" id="f-city" type="text" placeholder="Град" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Поштенски Број</label>
+              <input class="form-input" id="f-zip" type="text" placeholder="1000">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Земја *</label>
+            <select class="form-select" id="f-country">
+              <option value="MK">🇲🇰 Македонија</option>
+              <option value="RS">Србија</option>
+              <option value="XK">Косово</option>
+              <option value="AL">Албанија</option>
+              <option value="BG">Бугарија</option>
+              <option value="HR">Хрватска</option>
+              <option value="EU">Друга земја во ЕУ</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Напомена (незадолжително)</label>
+            <textarea class="form-textarea" id="f-note" placeholder="Посебни барања или белешки за достава..."></textarea>
+          </div>
+          <button class="submit-btn" id="submit-btn" onclick="placeOrder()">Нарачај</button>
+          <p class="form-note">Ќе ве контактираме за да ја потврдиме нарачката и да се договориме за плаќање и достава.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- УСПЕХ -->
+  <div class="success-screen" id="success-screen">
+    <div class="success-icon">☀️</div>
+    <div class="success-title">Нарачката е примена!</div>
+    <p class="success-msg">Благодариме за вашата нарачка.<br>Наскоро ќе ве контактираме за потврда и договор за достава.</p>
+    <a href="index.html" class="success-back">← Назад кон продавницата</a>
+  </div>
+</div>
+
+<footer>
+  <p class="footer-copy">© 2025 389 Бренд · Македонија · Сите права задржани</p>
+</footer>
+
+<script>
+  function getCart() { try { return JSON.parse(localStorage.getItem('389cart') || '[]'); } catch(e) { return []; } }
+  function saveCart(c) { localStorage.setItem('389cart', JSON.stringify(c)); }
+
+  function priceNum(str) {
+    return parseInt(str.replace(/\./g, '').replace(/[^0-9]/g, ''), 10) || 0;
+  }
+
+  function renderCart() {
+    const cart = getCart();
+    const list = document.getElementById('cart-items-list');
+    const totalRow = document.getElementById('cart-total-row');
+    const formCol = document.getElementById('form-col');
+    const submitBtn = document.getElementById('submit-btn');
+    list.innerHTML = '';
+
+    if (cart.length === 0) {
+      list.innerHTML = `<div class="empty-cart"><p>Кошничката е празна.</p><a href="index.html">← Кон продавницата</a></div>`;
+      totalRow.style.display = 'none';
+      formCol.style.opacity = '0.4';
+      formCol.style.pointerEvents = 'none';
+      if (submitBtn) submitBtn.disabled = true;
+      return;
+    }
+
+    formCol.style.opacity = '1';
+    formCol.style.pointerEvents = 'auto';
+    if (submitBtn) submitBtn.disabled = false;
+
+    let total = 0;
+    cart.forEach((item, idx) => {
+      const itemPrice = priceNum(item.price);
+      total += itemPrice * item.qty;
+      const div = document.createElement('div');
+      div.className = 'cart-item';
+      div.innerHTML = `
+        <img class="cart-item-img" src="${item.img}" alt="${item.name}">
+        <div class="cart-item-info">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-size">Големина: ${item.size}</div>
+          <div class="cart-item-price">${item.price}</div>
+          <div class="cart-item-controls">
+            <button class="qty-btn" onclick="changeQty(${idx}, -1)">−</button>
+            <span class="qty-val">${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+            <button class="remove-btn" onclick="removeItem(${idx})">Избриши</button>
+          </div>
+        </div>
+      `;
+      list.appendChild(div);
+    });
+
+    totalRow.style.display = 'flex';
+    document.getElementById('cart-total-value').textContent = total.toLocaleString('mk-MK') + ' ден';
+  }
+
+  function changeQty(idx, delta) {
+    const cart = getCart();
+    cart[idx].qty += delta;
+    if (cart[idx].qty <= 0) cart.splice(idx, 1);
+    saveCart(cart);
+    renderCart();
+  }
+
+  function removeItem(idx) {
+    const cart = getCart();
+    cart.splice(idx, 1);
+    saveCart(cart);
+    renderCart();
+  }
+
+  function placeOrder() {
+    const name = document.getElementById('f-name').value.trim();
+    const phone = document.getElementById('f-phone').value.trim();
+    const address = document.getElementById('f-address').value.trim();
+    const city = document.getElementById('f-city').value.trim();
+
+    if (!name || !phone || !address || !city) {
+      ['f-name','f-phone','f-address','f-city'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el.value.trim()) {
+          el.style.borderColor = '#a82020';
+          setTimeout(() => el.style.borderColor = '', 2000);
+        }
+      });
+      return;
+    }
+
+    const cart = getCart();
+    if (cart.length === 0) return;
+
+    const order = {
+      timestamp: new Date().toISOString(),
+      customer: {
+        name, phone,
+        email: document.getElementById('f-email').value.trim(),
+        address, city,
+        zip: document.getElementById('f-zip').value.trim(),
+        country: document.getElementById('f-country').value,
+        note: document.getElementById('f-note').value.trim()
+      },
+      items: cart,
+      total: cart.reduce((s, i) => s + priceNum(i.price) * i.qty, 0) + ' ден'
+    };
+    console.log('НОВА НАРАЧКА:', JSON.stringify(order, null, 2));
+
+    saveCart([]);
+    document.getElementById('main-content').style.display = 'none';
+    document.getElementById('success-screen').classList.add('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  renderCart();
+</script>
+</body>
+</html>
